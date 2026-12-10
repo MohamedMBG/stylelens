@@ -174,3 +174,22 @@ describe('First match refinement', () => {
     expect(fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/search'))).toHaveLength(1)
   })
 })
+
+it('explains an empty coat and colour combination without showing other types', async () => {
+  fetchMock.mockImplementation((input: RequestInfo | URL) => {
+    const url = new URL(String(input), 'http://localhost')
+    if (url.pathname === '/api/categories') return json([])
+    if (url.pathname === '/api/filters') return json({ articleTypes: ['Coats', 'Shirts'], genders: [] })
+    const result = searchResponse([])
+    result.query.articleType = 'Coats'
+    if (url.searchParams.has('colour')) result.query.colourFamily = 'orange'
+    return json(result)
+  })
+  const user = userEvent.setup()
+  render(<App />)
+  await user.upload(screen.getByTestId('file-input'), photo())
+  await screen.findByText('Type retenu :')
+  await user.click(screen.getByRole('checkbox', { name: 'Même couleur' }))
+  expect(await screen.findByText(/Aucun manteau ne correspond/)).toBeInTheDocument()
+  expect(screen.queryAllByRole('listitem')).toHaveLength(0)
+})

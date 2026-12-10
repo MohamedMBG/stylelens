@@ -216,6 +216,9 @@ export default function App() {
             {response && results.length > 0 && (
               <p className="results__note"><strong>Classés par type et ressemblance.</strong> Le score sur chaque photo mesure la ressemblance visuelle.</p>
             )}
+            {response?.query.articleType === 'Coats' && !articleType && (
+              <p className="results__note"><strong>Type retenu :</strong> Manteaux. Les autres vêtements ne sont pas ajoutés aux résultats.</p>
+            )}
             {response?.query.colourFamily && (
               <p className="results__note"><strong>Couleur filtrée :</strong> {COLOURS[response.query.colourFamily]}
                 {colour === 'auto' ? ' (détectée automatiquement)' : ''}</p>
@@ -224,7 +227,9 @@ export default function App() {
               <p className="alert" role="status">Couleur incertaine. Choisissez-la dans « Couleur recherchée » ou désactivez « Même couleur ».</p>
             )}
             {response && results.length === 0 && !response.query.needsColour && (
-              <p className="empty">Aucun article ne correspond aux filtres. Modifiez un filtre pour élargir la recherche.</p>
+              <p className="empty">{response.query.articleType === 'Coats' && colour
+                ? 'Aucun manteau ne correspond à ces filtres. Désactivez « Même couleur » pour voir d’autres manteaux.'
+                : 'Aucun article ne correspond aux filtres. Modifiez un filtre pour élargir la recherche.'}</p>
             )}
             {first && (
               <section className="match-refine" aria-label="Affiner le premier résultat">

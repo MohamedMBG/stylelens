@@ -1,4 +1,5 @@
 import type { SearchItem } from '../api'
+import { CatalogPhoto } from './CatalogPhoto'
 import { articleLabel, formatScore } from '../labels'
 
 interface Props {
@@ -30,12 +31,7 @@ export function ResultsGrid({ items, loading, placeholders, onSimilar }: Props) 
         <li key={item.id} className="card">
           <div className="card__media">
             <span className="card__rank" aria-hidden="true">{String(rank + 1).padStart(2, '0')}</span>
-            <img
-              src={item.imageUrl}
-              alt={item.name}
-              loading="lazy"
-              onError={(e) => e.currentTarget.classList.add('card__img--missing')}
-            />
+            <CatalogPhoto key={item.imageUrl} item={item} first={rank === 0} />
             <span className="card__score" title="Similarité cosinus avec votre image">
               {formatScore(item.score)}
             </span>

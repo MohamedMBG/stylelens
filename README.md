@@ -17,7 +17,7 @@
 
 ## Catalogue étendu
 
-Le profil optionnel à **3 438 articles** porte le bon type au premier résultat de **83,9 % à 87,9 %** sur 800 photos distinctes. Il améliore notamment les chaussures décontractées, de **22 à 30 bonnes réponses sur 50**. La couleur exacte ne progresse pas sur ce test. [Installation et résultats détaillés](ACCURACY.md).
+Le profil optionnel à **3 438 articles** porte le bon type au premier résultat de **83,9 % à 87,9 %** sur 800 photos distinctes. Il améliore notamment les chaussures décontractées, de **22 à 30 bonnes réponses sur 50**. La couleur exacte ne progresse pas sur ce test. [Installation et résultats détaillés](ACCURACY.md). Le profil peut aussi activer les [photos originales et types de chaussures](QUALITE_CHAUSSURES.md) et la [recherche de manteaux](QUALITE_MANTEAUX.md).
 
 ## Démarrage rapide
 
