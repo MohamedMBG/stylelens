@@ -25,7 +25,7 @@ Le script vérifie les empreintes du manifeste, calcule les vecteurs de la galer
 
 - **Python** : 70 tests réussis, 3 ignorés car ils demandent une base spécifique à la suite Python. Nouveaux cas pour les couleurs ambiguës, les rapports d’image et les bordures.
 - **Java** : 8 tests ciblés réussis sur le classement et la validation des filtres.
-- **Frontend** : 14 tests réussis, y compris les filtres combinés et la correction manuelle de la couleur.
+- **Frontend** : 18 tests réussis, dont quatre vérifications d’affinage (correction du type, conservation de la couleur automatique ou manuelle, fermeture au clavier). Les deux actions ont aussi été vérifiées dans un navigateur avec le catalogue de 986 articles.
 - **API réelle** : 11 vérifications du parcours et des erreurs, et comparaison avec la référence sur 60 requêtes tirées de cette série (les 60 listes sont identiques). Ce sous-ensemble n’est pas ajouté aux 600.
 
 Pour rejouer les contrats API, démarrer [la version DINOv2](PREMIER_RESULTAT.md), installer `requests` et Pillow, puis lancer :

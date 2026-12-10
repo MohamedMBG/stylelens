@@ -24,3 +24,14 @@ La couleur est une estimation et le nouvel encodeur se trompe encore sur certain
 5. Ouvrir http://localhost:13000 et importer `ml/data/visual-demo/images/8103.jpg` (basket noire) ou `40621.jpg` (kurta verte), sans choisir de filtre.
 
 Pour reproduire le calcul, utiliser `python demo/prepare.py --bulk` (sans `--demo-only`), puis installer les dépendances de `ml/requirements.txt` et lancer `python demo/evaluate_top1.py`. Le rapport brut est dans `demo/resultats-premier-resultat.json`. L’enregistrement a été réalisé avec les services natifs, sans Docker.
+
+## Dépannage
+
+| Symptôme | Vérification |
+| --- | --- |
+| Le port est déjà utilisé | Arrêter l’autre instance locale avant de démarrer le projet `stylelens-top1`. |
+| Le service IA ne répond pas | Consulter `docker compose --env-file .env.top1 -p stylelens-top1 logs inference-service`. Au premier lancement, attendre le téléchargement des poids. |
+| Le catalogue est vide | Vérifier que l’API est prête sur `http://localhost:18080/actuator/health`, puis exécuter `python demo/load.py --top1`. |
+| La taille des vecteurs ne correspond pas | Confirmer que le service IA annonce 416 valeurs et que la base est celle du projet Compose `stylelens-top1`, pas celle d’un autre profil. |
+
+Pour arrêter la démo sans supprimer le catalogue : `docker compose --env-file .env.top1 -p stylelens-top1 down`.
