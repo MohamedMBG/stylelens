@@ -1,8 +1,25 @@
 # StyleLens
 
+**Tests étendus :** [comparaison sur 600 photos et suite de non-régression](TESTS_ETENDUS.md).
+
+**Version orientée premier résultat :** [DINOv2 + couleur, démo et comparatif](PREMIER_RESULTAT.md).
+
+**Nouvelle démo :** [Même couleur, filtres et catalogue de 986 produits](FILTRES_ET_CATALOGUE.md).
+
+**Nouveau :** [classement par type et comparaison avant/après](CLASSEMENT_PAR_TYPE.md).
+
+**Configuration de la démo avec un vrai catalogue :** [guide de démarrage et résultats](DEMO_OPTIMISEE.md).
+
 **Système de recommandation visuelle par IA pour le commerce électronique.**
 
 L'utilisateur dépose la photo d'un article (vêtement, chaussure, accessoire) et StyleLens renvoie les produits du catalogue qui lui ressemblent le plus. On ne sait pas toujours nommer ce que l'on cherche, mais on sait le montrer.
+
+## Affiner le premier résultat
+
+- **Mauvais type** : choisissez le type attendu (par exemple **Chemises** si le premier résultat est un T-shirt). StyleLens relance la recherche avec la même photo, sans vous demander de la sélectionner à nouveau. Le type choisi remplace le filtre de catégorie pour éviter les incompatibilités. Le rayon et la couleur restent actifs.
+- **C’est le bon style** : le premier résultat devient la référence pour trouver d’autres articles similaires. Le filtre de couleur, s’il est actif, reste identique, même lorsque la couleur a été détectée automatiquement sur la photo initiale.
+
+Ces actions réutilisent les API et les filtres existants. Elles ne modifient ni le modèle ni le classement automatique sans intervention.
 
 ## Idée centrale
 
