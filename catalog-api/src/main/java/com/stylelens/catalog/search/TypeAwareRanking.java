@@ -28,19 +28,30 @@ final class TypeAwareRanking {
     }
 
     static List<ScoredProduct> rank(List<ScoredProduct> hits, int limit, Product known, String colourGuess) {
+        return rank(hits, limit, known, colourGuess, null);
+    }
+
+    static List<ScoredProduct> rank(List<ScoredProduct> hits, int limit, Product known, String colourGuess, String shoeType) {
         String family = known == null ? consensus(hits, TypeAwareRanking::family, FAMILY_MARGIN) : family(known);
         List<ScoredProduct> eligible = family == null ? new ArrayList<>(hits)
                 : new ArrayList<>(hits.stream().filter(hit -> family.equals(family(hit.product()))).toList());
         String type = known == null ? consensus(eligible, Product::articleType, TYPE_MARGIN) : known.articleType();
-        if (type != null || colourGuess != null) {
-            // API scores remain visual similarity; the colour prior is a small ordering adjustment.
-            eligible.sort(Comparator.comparingDouble((ScoredProduct h) ->
-                    h.score() + (type != null && type.equals(h.product().articleType()) ? TYPE_BONUS : 0.0)
-                            + (colourGuess != null && colourGuess.equals(ColourFamilies.ofLabel(h.product().baseColour()))
-                            ? COLOUR_BONUS : 0.0)).reversed());
+        if (known == null && "Footwear/closed".equals(family) && shoeType != null
+                && ShoeStyleProfile.TYPES.contains(shoeType) && eligible.stream().limit(20)
+                .anyMatch(hit -> shoeType.equals(hit.product().articleType()))) {
+            var first = eligible.stream().max(order(type, colourGuess)).orElseThrow();
+            if (ShoeStyleProfile.TYPES.contains(first.product().articleType())) type = shoeType;
         }
-        // Never pad a confident result list with incompatible products.
+        if (type != null || colourGuess != null) eligible.sort(order(type, colourGuess).reversed());
         return eligible.stream().limit(limit).toList();
+    }
+
+    private static Comparator<ScoredProduct> order(String type, String colourGuess) {
+        // Scores in the response remain the original visual cosine similarity.
+        return Comparator.comparingDouble(h ->
+                h.score() + (type != null && type.equals(h.product().articleType()) ? TYPE_BONUS : 0.0)
+                        + (colourGuess != null && colourGuess.equals(ColourFamilies.ofLabel(h.product().baseColour()))
+                        ? COLOUR_BONUS : 0.0));
     }
 
     private static String family(Product product) {

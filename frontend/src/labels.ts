@@ -18,7 +18,8 @@ export function formatMs(ms: number): string {
 }
 
 const ARTICLE_LABELS: Record<string, string> = {
-  'Sports Shoes': 'Baskets de sport', 'Casual Shoes': 'Chaussures de ville',
+  Coats: 'Manteaux',
+  'Sports Shoes': 'Baskets de sport', 'Casual Shoes': 'Baskets de ville',
   'Formal Shoes': 'Chaussures habillées', Sandals: 'Sandales', 'Flip Flops': 'Tongs',
   Boots: 'Bottes', Tshirts: 'T-shirts', Shirts: 'Chemises', Tops: 'Hauts',
   Kurtas: 'Kurtas', Jeans: 'Jeans', Watches: 'Montres', Handbags: 'Sacs à main',

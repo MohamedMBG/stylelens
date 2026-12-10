@@ -22,6 +22,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,6 +36,10 @@ public class SearchService {
     private final InferenceClient inference;
     private final ProductRepository products;
     private final StylelensProperties properties;
+    @Value("${stylelens.shoe-style-enabled:false}")
+    private boolean shoeStyleEnabled;
+    @Value("${stylelens.coat-profile-enabled:false}")
+    private boolean coatProfileEnabled;
     private final AtomicBoolean modelChecked = new AtomicBoolean();
 
     public SearchService(InferenceClient inference, ProductRepository products, StylelensProperties properties) {
@@ -64,8 +69,14 @@ public class SearchService {
         double embeddingMs = millis(t0);
 
         long t1 = System.nanoTime();
+        boolean dino = "stylelens_dino_v2".equals(embedding.model());
+        if (coatProfileEnabled && dino && allowsAutoCoat(filters) && CoatProfile.detects(embedding.embedding())) {
+            filters = new SearchFilters(filters.category(), filters.colour(), "Coats", filters.gender());
+        }
+        String shoeType = shoeStyleEnabled && dino && filters.articleType() == null
+                ? ShoeStyleProfile.predict(embedding.embedding()) : null;
         return matches(Vectors.toLiteral(embedding.embedding()), filters, limit, null, null,
-                embedding.colourFamily(), "stylelens_dino_v2".equals(embedding.model()), round(embeddingMs), t0, t1);
+                embedding.colourFamily(), dino, shoeType, round(embeddingMs), t0, t1);
     }
 
     /** Articles similaires à un produit du catalogue : son embedding est déjà en base. */
@@ -78,16 +89,19 @@ public class SearchService {
         long t0 = System.nanoTime();
         String vector = products.findEmbedding(productId).orElseThrow(() -> new ProductNotFoundException(productId));
         Product origin = products.findById(productId).orElseThrow(() -> new ProductNotFoundException(productId));
+        if (coatProfileEnabled && "Coats".equals(origin.articleType()) && allowsAutoCoat(filters)) {
+            filters = new SearchFilters(filters.category(), filters.colour(), "Coats", filters.gender());
+        }
         Product known = origin;
         if ((filters.category() != null && !filters.category().equals(origin.masterCategory()))
                 || (filters.articleType() != null && !filters.articleType().equals(origin.articleType()))) {
             known = null;
         }
-        return matches(vector, filters, limit, productId, known, ColourFamilies.ofLabel(origin.baseColour()), false, null, t0, t0);
+        return matches(vector, filters, limit, productId, known, ColourFamilies.ofLabel(origin.baseColour()), false, null, null, t0, t0);
     }
 
     private SearchResponse matches(String vector, SearchFilters filters, int limit, Long id, Product known,
-                                   String guessed, boolean colourPrior, Double embeddingMs, long start, long searchStart) {
+                                   String guessed, boolean colourPrior, String shoeType, Double embeddingMs, long start, long searchStart) {
         if (guessed != null && !ColourFamilies.names().contains(guessed)) guessed = null;
         String colour = "auto".equals(filters.colour()) ? guessed : filters.colour();
         boolean needsColour = "auto".equals(filters.colour()) && colour == null;
@@ -98,12 +112,16 @@ public class SearchService {
                     ? products.findSimilar(vector, filters.category(), id, TypeAwareRanking.CANDIDATES)
                     : products.findSimilar(vector, filters.category(), id, TypeAwareRanking.CANDIDATES,
                             labels, filters.articleType(), filters.gender());
-            hits = TypeAwareRanking.rank(candidates, limit, known, colourPrior && colour == null ? guessed : null);
+            hits = TypeAwareRanking.rank(candidates, limit, known, colourPrior && colour == null ? guessed : null, shoeType);
         }
         return new SearchResponse(items(hits),
                 new SearchResponse.Query(filters.category(), limit, id, colour, guessed, needsColour,
                         filters.articleType(), filters.gender()),
                 new SearchResponse.Timings(embeddingMs, round(millis(searchStart)), round(millis(start))));
+    }
+
+    private static boolean allowsAutoCoat(SearchFilters filters) {
+        return filters.articleType() == null && (filters.category() == null || "Apparel".equals(filters.category()));
     }
 
     public ProductView product(long id) {

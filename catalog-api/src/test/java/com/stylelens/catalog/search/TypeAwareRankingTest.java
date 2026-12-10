@@ -51,4 +51,41 @@ class TypeAwareRankingTest {
         assertEquals(List.of(2L, 1L),
                 TypeAwareRanking.rank(hits, 5, null, "black").stream().map(h -> h.product().id()).toList());
     }
+
+    @Test
+    void footwearProfileReranksCloseDressAndSportsCandidatesWithoutChangingTheirScores() {
+        var hits = List.of(shoe(1, "Formal Shoes", .91), shoe(2, "Formal Shoes", .89),
+                shoe(3, "Sports Shoes", .88), shoe(4, "Sports Shoes", .87), shoe(5, "Sandals", .80));
+        assertEquals(hits.getFirst(), TypeAwareRanking.rank(hits, 5, null).getFirst());
+        assertEquals(hits.get(2), TypeAwareRanking.rank(hits, 5, null, null, "Sports Shoes").getFirst());
+    }
+
+    @Test
+    void footwearProfileCannotOverrideOpenShoesOrKnownProductSearch() {
+        var hits = List.of(shoe(1, "Sandals", .94), shoe(2, "Flip Flops", .93),
+                shoe(3, "Formal Shoes", .84), shoe(4, "Casual Shoes", .83));
+        assertEquals(TypeAwareRanking.rank(hits, 5, null),
+                TypeAwareRanking.rank(hits, 5, null, null, "Formal Shoes"));
+        var known = shoe(9, "Casual Shoes", 1).product();
+        assertEquals(TypeAwareRanking.rank(hits, 5, known),
+                TypeAwareRanking.rank(hits, 5, known, null, "Formal Shoes"));
+    }
+
+    @Test
+    void footwearProfileCannotPromoteATypeOutsideTheFirstTwentyVisualCandidates() {
+        var hits = new java.util.ArrayList<ScoredProduct>();
+        for (long i = 0; i < 20; i++) hits.add(shoe(i + 1, "Casual Shoes", .92 - i * .001));
+        hits.add(shoe(21, "Sports Shoes", .88));
+        assertEquals(TypeAwareRanking.rank(hits, 5, null),
+                TypeAwareRanking.rank(hits, 5, null, null, "Sports Shoes"));
+    }
+
+    @Test
+    void footwearProfileRejectsAnUninformativeOrInvalidVector() {
+        var vector = new float[416];
+        assertEquals(null, ShoeStyleProfile.predict(vector));
+        vector[0] = Float.NaN;
+        assertEquals(null, ShoeStyleProfile.predict(vector));
+        assertEquals(null, ShoeStyleProfile.predict(new float[384]));
+    }
 }

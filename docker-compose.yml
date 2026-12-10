@@ -47,6 +47,8 @@ services:
       STYLELENS_EMBEDDING_DIM: ${STYLELENS_EMBEDDING_DIM:-512}
       INFERENCE_URL: http://inference-service:8000
       STYLELENS_IMAGES_DIR: /data
+      STYLELENS_COAT_PROFILE_ENABLED: ${STYLELENS_COAT_PROFILE_ENABLED:-false}
+      STYLELENS_SHOE_STYLE_ENABLED: ${STYLELENS_SHOE_STYLE_ENABLED:-false}
     volumes:
       - ${STYLELENS_DATA_DIR:-./ml/data/fashion-product-images-small}:/data:ro
     ports:
@@ -58,7 +60,10 @@ services:
         condition: service_started
 
   frontend:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        VITE_CATALOG_HD: ${VITE_CATALOG_HD:-false}
     ports:
       - "${FRONTEND_PORT:-3000}:80"
     depends_on:
