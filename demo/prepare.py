@@ -7,7 +7,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "ml/data/visual-demo"
+
 DATASET = "hgjun/fashion-product-images-small"
 
 def download(url):
@@ -26,7 +26,9 @@ def main():
     parser.add_argument("--demo-only", action="store_true", help="Fetch the gallery and the demonstration photos only")
     parser.add_argument("--parquet", type=Path, help="Read the Hugging Face Parquet shard instead of individual images")
     parser.add_argument("--bulk", action="store_true", help="Download the public Parquet shard once (about 138 MB)")
+    parser.add_argument("--expanded", action="store_true", help="Use the larger DINOv2 catalogue")
     args = parser.parse_args()
+    target = ROOT / ("ml/data/visual-expanded" if args.expanded else "ml/data/visual-demo")
     if sum([args.images_dir is not None, args.parquet is not None, args.bulk]) > 1:
         parser.error("Choose one of --images-dir, --parquet or --bulk.")
     if args.bulk or args.parquet:
@@ -35,8 +37,8 @@ def main():
         except ImportError:
             parser.error("The Parquet options require pyarrow: python -m pip install pyarrow")
     if args.bulk:
-        TARGET.mkdir(parents=True, exist_ok=True)
-        args.parquet = TARGET / "source.parquet"
+        target.mkdir(parents=True, exist_ok=True)
+        args.parquet = target / "source.parquet"
         if not args.parquet.is_file():
             url = "https://huggingface.co/datasets/hgjun/fashion-product-images-small/resolve/refs%2Fconvert%2Fparquet/default/train/0000.parquet"
             temp = args.parquet.with_suffix(".partial")
@@ -49,6 +51,9 @@ def main():
     if args.demo_only:
         records = [r for r in records if r["split"] == "gallery" or r["id"] in
                    {"27284", "17411", "34651", "5606", "8103", "40621"}]
+    if args.expanded:
+        with (ROOT / "demo/expanded-gallery.csv").open(encoding="utf-8", newline="") as stream:
+            records.extend(csv.DictReader(stream))
     photos = {}
     raw_by_id = {}
     if args.parquet:
@@ -62,7 +67,7 @@ def main():
                 break
     if not args.images_dir:
         def verified(r):
-            path = TARGET / r["image_path"]
+            path = target / r["image_path"]
             return path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == r["sha256"]
         # Dataset Viewer thumbnails and original Parquet files may have different JPEG encodings.
         # Use the exact benchmark bytes for both sources, rather than silently changing inputs.
@@ -76,9 +81,9 @@ def main():
             for record in rows["rows"]:
                 row = record["row"]
                 photos[str(row["id"])] = row["image"]["src"]
-    (TARGET / "images").mkdir(parents=True, exist_ok=True)
+    (target / "images").mkdir(parents=True, exist_ok=True)
     def fetch(r):
-        out = TARGET / r["image_path"]
+        out = target / r["image_path"]
         if out.exists() and hashlib.sha256(out.read_bytes()).hexdigest() == r["sha256"]:
             return
         if args.images_dir:
@@ -94,8 +99,11 @@ def main():
         for i, _ in enumerate(pool.map(fetch, records), 1):
             if i % 25 == 0 or i == len(records):
                 print(f"{i}/{len(records)} validated", flush=True)
-    shutil.copyfile(manifest, TARGET / "catalogue.csv")
-    print(f"Ready: {TARGET}")
+    with (target / "catalogue.csv").open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(records[0]), extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(records)
+    print(f"Ready: {target}")
 
 if __name__ == "__main__":
     main()

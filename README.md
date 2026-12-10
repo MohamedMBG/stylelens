@@ -15,6 +15,10 @@
 | **Choisir « C’est le bon style »** | Prend le premier article comme référence, sans nouvel appel au modèle, et conserve le filtre de couleur actif. |
 | **Affiner les résultats** | Filtre par catégorie, type, rayon ou famille de couleurs. La couleur peut être détectée ou choisie manuellement. |
 
+## Catalogue étendu
+
+Le profil optionnel à **3 438 articles** porte le bon type au premier résultat de **83,9 % à 87,9 %** sur 800 photos distinctes. Il améliore notamment les chaussures décontractées, de **22 à 30 bonnes réponses sur 50**. La couleur exacte ne progresse pas sur ce test. [Installation et résultats détaillés](ACCURACY.md).
+
 ## Démarrage rapide
 
 Prérequis : **Docker avec Compose**, **Python 3.12** et une connexion Internet pour télécharger les photos, les images Docker et les poids du modèle. Utilisez les commandes depuis la racine du dépôt.
@@ -50,7 +54,7 @@ flowchart LR
 
 Le profil de démo combine **384 valeurs visuelles DINOv2 Small** et **32 valeurs de couleur**. L’API récupère les candidats par similarité cosinus avec l’index HNSW, puis affine leur ordre à partir du type et, selon le profil, de la couleur. Le modèle de démo est **préentraîné, sans fine-tuning**. Le pipeline expérimental d’entraînement est distinct.
 
-## Résultats mesurés
+## Résultats du catalogue compact
 
 Même catalogue de **986 produits**, **600 photos de test non indexées**, 12 types et aucun filtre manuel. Le profil précédent associe MobileNetV3 et ResNet18.
 

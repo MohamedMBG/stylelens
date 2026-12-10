@@ -35,3 +35,4 @@ dist/
 Thumbs.db
 
 .env.top1
+.env.expanded
